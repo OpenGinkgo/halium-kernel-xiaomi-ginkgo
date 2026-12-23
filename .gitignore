@@ -129,3 +129,9 @@ kernel/configs/android-*.cfg
 #Ignoring Android.bp link file
 #
 Android.bp
+
+# GinkgoHalium build output
+/out/
+/halium-work/
+__pycache__/
+!/.github/

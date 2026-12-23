@@ -1,0 +1,106 @@
+name: Halium kernel for ginkgo
+
+on:
+  push:
+    branches: [main, dev]
+    tags: ["v*"]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: halium-kernel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Defconfig and device tree checks
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential flex libssl-dev gcc-aarch64-linux-gnu python3
+
+      - name: ginkgo-halium_defconfig matches its fragments
+        run: halium/update-defconfig.sh --check
+
+      - name: Fragments are fully applied
+        shell: bash
+        run: |
+          set -euo pipefail
+          make ARCH=arm64 O=/tmp/kout ginkgo-halium_defconfig < /dev/null
+          missing=0
+          for frag in halium/config/*.config; do
+            while IFS= read -r line; do
+              case "$line" in
+                CONFIG_*=*)
+                  grep -qx "$line" /tmp/kout/.config || { echo "::error::$frag not applied: $line"; missing=1; } ;;
+                "# CONFIG_"*" is not set")
+                  opt=${line#\# }; opt=${opt%% *}
+                  if grep -qE "^${opt}=" /tmp/kout/.config; then echo "::error::$frag still enabled: $opt"; missing=1; fi ;;
+              esac
+            done < "$frag"
+          done
+          exit $missing
+
+      - name: Build device trees and verify the dtb/dtbo pair
+        run: halium/build.sh --dtbs-only -o "$RUNNER_TEMP/dtbs"
+
+  build:
+    name: Build kernel, dtb and dtbo
+    runs-on: ubuntu-22.04
+    needs: checks
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ca-certificates cpio curl flex git kmod \
+            libelf-dev libssl-dev libtinfo5 lz4 python2 python3 xz-utils zopfli
+          sudo ln -sf python2 /usr/bin/python
+
+      - name: Build
+        run: halium/build.sh -o out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: halium-kernel-ginkgo
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    runs-on: ubuntu-22.04
+    needs: build
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: halium-kernel-ginkgo
+          path: out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --generate-notes
+          else
+            # Rolling prerelease: the newest build of main/dev. Pin a v* tag for reproducible builds.
+            gh release delete continuous --cleanup-tag --yes || true
+            gh release create continuous out/* --prerelease --target "$GITHUB_SHA" \
+              --title "continuous (${GITHUB_SHA::7})" \
+              --notes "Rolling build of ${GITHUB_REF_NAME} at ${GITHUB_SHA}. Image.gz, trinket.dtb and dtbo.img are a matched set; flash dtbo.img together with a boot.img that contains this trinket.dtb."
+          fi
