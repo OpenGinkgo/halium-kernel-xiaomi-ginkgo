@@ -96,7 +96,13 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --generate-notes
+            if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+              # The release was created by hand for this tag: keep its title and notes,
+              # just (re)attach the build files.
+              gh release upload "$GITHUB_REF_NAME" out/* --clobber
+            else
+              gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --generate-notes
+            fi
           else
             # Rolling prerelease: the newest build of main/dev. Pin a v* tag for reproducible builds.
             gh release delete continuous --cleanup-tag --yes || true
