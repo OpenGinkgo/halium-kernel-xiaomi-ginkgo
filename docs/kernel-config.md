@@ -47,45 +47,63 @@ Fifteen options that the defconfig lacked, all verified applied **[offline]**:
 | `NETFILTER_XT_TARGET_CHECKSUM` | networking in the container |
 | `USB_CONFIGFS_RNDIS` | the initrd's USB debug network (see [halium-initrd.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/halium-initrd.md)) |
 
-## `slim.config`: size trimming
+## `slim.config`: debug trims
 
-Added while chasing the suspected bootloader size limit. That limit turned out **not** to be
-what blocked us (the DTB/dtbo pair was, see [dtb-and-dtbo.md](dtb-and-dtbo.md)), but the
-trimmed kernel is the one that was proven to boot past the bootloader, so we keep it. It is not
-needed for boot and can be removed.
+Only debug options are left in this fragment. Everything in it is optional for booting.
 
 | Option | Effect |
 | --- | --- |
 | `# CONFIG_KALLSYMS_ALL is not set` | smaller symbol table |
 | `# CONFIG_PAGE_OWNER is not set`, `# CONFIG_DEBUG_LIST is not set` | debug only |
-| `CONFIG_CC_OPTIMIZE_FOR_SIZE=y` | biggest single saving |
 | `# CONFIG_DEBUG_INFO is not set` | faster, smaller CI build; no change to `Image.gz` |
-| `CONFIG_QCA_CLD_WLAN=m` | Wi-Fi driver (qcacld-3.0) as a module instead of built in |
+
+### History: the size trims that were removed
+
+The fragment used to contain two more lines, added while chasing a suspected bootloader size
+limit: `CONFIG_CC_OPTIMIZE_FOR_SIZE=y` and `CONFIG_QCA_CLD_WLAN=m` (Wi-Fi as a module). The limit
+was **not** the cause of the early rejections (the DTB/dtbo pair was, see
+[dtb-and-dtbo.md](dtb-and-dtbo.md)). They were dropped once the trimmed build had been shown to
+run the Halium initrd, so the kernel is now `-O2` with the Wi-Fi driver built in, as in
+`ginkgo-perf_defconfig`.
+
+| Evidence | Tag |
+| --- | --- |
+| A build with those two lines (zopfli, `Image.gz` 14,383,717 B), flashed together with its `dtbo.img`, was accepted by the bootloader and **started the Halium initrd** | **[device]** (reported by the maintainer, commit `d86b27b` of the Ubuntu Touch repository) |
+| A build **without** them (`Image.gz` clearly larger, see below) boots | **not tested yet** |
 
 ### Size history **[offline]**
 
 | Step | `Image.gz` | Decompressed `Image` |
 | --- | --- | --- |
-| First CI build | 18,223,870 | 48,691,712 |
-| `slim.config` (without the Wi-Fi change) | 17,035,796 | 44,474,880 |
+| First CI build (full config) | 18,223,870 | 48,691,712 |
+| `slim.config` with `CC_OPTIMIZE_FOR_SIZE` (Wi-Fi still built in) | 17,035,796 | 44,474,880 |
 | + `QCA_CLD_WLAN=m` | 14,810,883 | n/a |
-| + zopfli | 14,383,717 | 37,933,568 |
+| + zopfli (the build that booted) | 14,383,717 | 37,933,568 |
 | stock kernel, for comparison | 15,014,973 | 35,795,456 |
 
 `CONFIG_QCA_CLD_WLAN` was the largest built-in item (about 7.3 MB by `size -t`, bss included).
 `build-info.txt` in the build output records the final `Image` and `Image.gz` sizes.
 
+**Size caveat.** The largest `Image.gz` that was ever flashed and accepted is 15,080,509 B (stock
+kernel plus padding, round 1; the 14.81 MB port kernel in round 2). The 16.5 MB and 15.5 MB
+rejections happened with `fastboot boot`, which is unreliable on this bootloader, so they prove
+nothing either way. With Wi-Fi built in and `-O2` the zopfli `Image.gz` will be well above 15 MB.
+If a build of this configuration is rejected by the bootloader while its dtb/dtbo pair checks out,
+a size limit is the first suspect: put `CONFIG_QCA_CLD_WLAN=m` back into `slim.config` (and nothing
+else) and compare. **[hypothesis]**
+
 ### zopfli
 
 `halium/build.sh` recompresses `Image` with `zopfli --i15`, validated
 with `gzip -t`. It saved about 430 KB. The bootloader accepts the result (round 3 in
-[bootloader-behavior.md](bootloader-behavior.md)). It needs the `zopfli` package; `SKIP_ZOPFLI=1` keeps the kernel's own gzip.
+[bootloader-behavior.md](bootloader-behavior.md), and the build that started the initrd used it).
+It needs the `zopfli` package; `SKIP_ZOPFLI=1` keeps the kernel's own gzip.
 
-### Wi-Fi is a module now
+### Wi-Fi
 
-`halium/build.sh` does not run `modules_install`, so the Wi-Fi module is not
-packaged yet. Before Wi-Fi works we must install `wlan.ko`, match its vermagic to this kernel,
-and load it. The stock vendor module will probably not load because the vermagic differs.
+The driver (`qcacld-3.0`) is built in (`CONFIG_QCA_CLD_WLAN=y`), so no `wlan.ko` has to be matched
+to the kernel. It still needs the firmware and configuration files from the vendor partition, and
+nothing about Wi-Fi has been tried on the device.
 
 ## What the stock-vs-port config diff says
 
