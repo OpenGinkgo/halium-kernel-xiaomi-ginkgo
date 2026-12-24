@@ -5,7 +5,7 @@ a normal release. Pin a tag when you need a reproducible image.
 
 | File | What it is |
 | --- | --- |
-| `Image.gz` | kernel, gzip stream (zopfli), about 14.4 MB |
+| `Image.gz` | kernel, gzip stream (zopfli); see `build-info.txt` for the exact size |
 | `trinket.dtb` | base device tree, goes into the DTB section of `boot.img` (header v2) |
 | `ginkgo-trinket-overlay.dtbo` | the overlay alone, useful for inspection and `dtbo-check.py` |
 | `dtbo.img` | Android DT table with the overlay, flashed to the `dtbo` partition |

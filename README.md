@@ -8,9 +8,10 @@ Halium-based system**: Ubuntu Touch
 ([ubuntu-touch-xiaomi-ginkgo](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo)),
 Droidian and others. Ubuntu Touch is simply its first user.
 
-> Status: the bootloader of a real Redmi Note 8 accepts a boot image built from this kernel's
-> `Image.gz` and `trinket.dtb` together with this kernel's `dtbo.img`. Nothing beyond that is
-> verified yet (initrd, rootfs, Wi-Fi, modem...). See [docs/open-issues.md](docs/open-issues.md).
+> Status: on a real Redmi Note 8 the bootloader accepts a boot image built from this kernel's
+> `Image.gz` and `trinket.dtb` together with this kernel's `dtbo.img`, and the Halium initrd
+> starts (tested with an earlier, size-optimized build). No UI yet; display, Wi-Fi, modem and the
+> rest are not verified. See [docs/open-issues.md](docs/open-issues.md).
 
 ## Get a build
 
@@ -41,7 +42,7 @@ Details: [docs/building.md](docs/building.md).
 
 | Path | What |
 | --- | --- |
-| `arch/arm64/configs/ginkgo-halium_defconfig` | generated defconfig: `ginkgo-perf_defconfig` + Halium + size trims |
+| `arch/arm64/configs/ginkgo-halium_defconfig` | generated defconfig: `ginkgo-perf_defconfig` + Halium + debug trims |
 | `halium/config/*.config` | the fragments it is generated from (edit these) |
 | `halium/update-defconfig.sh` | regenerates (or `--check`s) the defconfig |
 | `halium/build.sh` | build + pair check + checksums |

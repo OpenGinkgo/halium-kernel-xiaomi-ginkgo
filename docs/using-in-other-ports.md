@@ -30,13 +30,13 @@ additional requirements should add a fragment under `halium/config/` and regener
 
 | Claim | Evidence |
 | --- | --- |
-| Bootloader accepts `Image.gz` + `trinket.dtb` + Halium (Ubuntu Touch) ramdisk with `dtbo.img` | **[device]** |
-| The Halium initrd starts and gives a USB shell | not verified |
+| Bootloader accepts `Image.gz` + `trinket.dtb` + Halium (Ubuntu Touch) ramdisk with `dtbo.img` | **[device]** (14.4 MB build; the current `-O2` build is untested) |
+| The Halium initrd starts | **[device]** with an earlier size-optimized build; the phone then stays on the Redmi logo (no UI yet) |
 | The rest of Android HAL bring-up (display, modem, Wi-Fi, audio, camera) | not tried |
 | Works with Droidian's ramdisk | **[hypothesis]**: the kernel side should be identical, nobody tried it |
 
-The Wi-Fi driver is built as a module (`CONFIG_QCA_CLD_WLAN=m`) and no module is installed yet
-([kernel-config.md](kernel-config.md)). Do not assume Wi-Fi works.
+The Wi-Fi driver is built in (`CONFIG_QCA_CLD_WLAN=y`) ([kernel-config.md](kernel-config.md)), but
+nothing about Wi-Fi has been tried. Do not assume it works.
 
 ## Flashing
 
