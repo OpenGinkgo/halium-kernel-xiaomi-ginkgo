@@ -26,6 +26,7 @@ rootfs, udev rules) live in
 | [bootloader-behavior.md](bootloader-behavior.md) | How the bootloader accepts or rejects images; every experiment and disproved theory |
 | [hardware-and-partitions.md](hardware-and-partitions.md) | Device facts, partition sizes, the stock boot image |
 | [open-issues.md](open-issues.md) | What is untested or unknown |
+| [mirror-gitlab.md](mirror-gitlab.md) | The read-only GitLab mirror: workflow, token, protected branches |
 
 ## Conventions
 
