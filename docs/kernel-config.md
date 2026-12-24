@@ -123,7 +123,11 @@ into groups:
 None of these explained the bootloader rejection (it was the DTB pair). The list is useful if
 you want to prune the kernel.
 
-## Not enabled: pstore
+## pstore is enabled
 
-Our kernel has no `CONFIG_PSTORE*`, and our DTB has no `ramoops` node, so a hang leaves no log
-we can read afterwards. The stock DTB has `ramoops@61600000`. See [open-issues.md](open-issues.md).
+`ginkgo-perf_defconfig` already has `CONFIG_PSTORE`, `PSTORE_CONSOLE`, `PSTORE_PMSG`, `PSTORE_RAM`
+and `PSTORE_LAST_KMSG`, and our overlay adds the `ramoops@61600000` node (4 MB: console 1 MB, pmsg
+2 MB, record 512 KB, same as stock). **[source]** Earlier versions of this page said the opposite;
+that was wrong (it looked only at the base DTB). Whether a log really survives a reset on the
+device has not been tested. How to try: the Ubuntu Touch repository's
+[testing-on-device.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/testing-on-device.md).

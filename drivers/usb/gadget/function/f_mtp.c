@@ -1678,6 +1678,16 @@ static int __mtp_setup(struct mtp_instance *fi_mtp)
 	struct mtp_dev *dev;
 	int ret;
 
+	/*
+	 * There is only one MTP device: it owns the global _mtp_dev and a
+	 * misc device with a fixed registration. A second instance (for example
+	 * two userspace owners of the same gadget) used to fail in
+	 * misc_register() and then reset _mtp_dev to NULL on its error path,
+	 * leaving the first instance and any PTP instance with a NULL device.
+	 */
+	if (_mtp_dev)
+		return -EBUSY;
+
 	dev = kzalloc(sizeof(*dev), GFP_KERNEL);
 
 	if (fi_mtp != NULL)
@@ -1823,8 +1833,15 @@ struct usb_function_instance *alloc_inst_mtp_ptp(bool mtp_config)
 			pr_err("Error setting MTP\n");
 			return ERR_PTR(ret);
 		}
-	} else
+	} else {
+		/* PTP shares the MTP device; without it there is nothing to bind. */
 		fi_mtp->dev = _mtp_dev;
+		if (!fi_mtp->dev) {
+			kfree(fi_mtp);
+			pr_err("PTP requires an initialized MTP device\n");
+			return ERR_PTR(-ENODEV);
+		}
+	}
 
 	config_group_init_type_name(&fi_mtp->func_inst.group,
 					"", &mtp_func_type);
