@@ -131,3 +131,28 @@ and `PSTORE_LAST_KMSG`, and our overlay adds the `ramoops@61600000` node (4 MB: 
 that was wrong (it looked only at the base DTB). Whether a log really survives a reset on the
 device has not been tested. How to try: the Ubuntu Touch repository's
 [testing-on-device.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/testing-on-device.md).
+
+## Virtual terminals and the security module
+
+Both come from the first Lomiri boot on the device.
+
+- **`CONFIG_VT=y`** (without `VT_CONSOLE` and without `FRAMEBUFFER_CONSOLE`; the dummy console
+  provides the `tty0` device). `lsc-wrapper` starts `lomiri-system-compositor` with
+  `--console-provider=vt`; with no `/dev/tty0` Mir stops with `Failed to find the current VT`.
+  Starting the compositor by hand with `--console-provider=none` brought up the wizard
+  **[device]**; the kernel option is the cleaner fix and is not tested yet.
+- **AppArmor** (`CONFIG_SECURITY_APPARMOR=y`, `CONFIG_SECURITYFS=y`) is compiled in, but it is **not**
+  the default. In this tree only one major security module is active: `security_module_enable()`
+  in `security/security.c` returns true only for the module named by `CONFIG_DEFAULT_SECURITY` or
+  by `security=` **[source]**. SELinux and AppArmor therefore exclude each other here (the "LSM
+  stacking" of newer kernels does not exist in 4.14). The default stays `selinux`
+  (`CONFIG_DEFAULT_SECURITY_SELINUX=y`), because the vendor's `vndservicemanager` and `keystore`
+  need SELinux to be enabled **[device]**. To try AppArmor, boot with `security=apparmor`.
+- The code is the mainline 4.14 AppArmor. The UBports porting guide says to cherry-pick the
+  AppArmor patches of a 4.14 Halium kernel (it points to the `halium` branch of
+  `kdrag0n/proton_zf6`); whether Ubuntu Touch's profiles load and confine without them is untested
+  **[hypothesis]**.
+- Compile check done offline for `security/`, `security/apparmor`, `drivers/tty/vt`,
+  `drivers/video/console` and `arch/arm64/kernel/setup.o` (aarch64 GCC, not the CI toolchain);
+  the full link has not been run **[offline]**.
+
