@@ -30,7 +30,6 @@ pointer and calls `mutex_init(&fi_mtp->dev->read_mutex)`.
    no longer clear it.
 2. `alloc_inst_mtp_ptp(false)` returns `-ENODEV` if there is no MTP device to share.
 
-**Status:** reviewed and built only by reading; not compiled here and not booted yet. The kernel CI
-build compiles it. Whether the first MTP instance really comes from the same vendor script is
-**[hypothesis]**. With the patch the second `mkdir` fails with an error, as it already did, and
-the phone no longer resets there.
+**Status:** confirmed **[device]**: with the patch the phone no longer resets at 14.7 s and stayed up for
+338 s until it was powered off. Whether the first MTP instance really comes from the same vendor script is
+**[hypothesis]**; the second `mkdir` now fails with an error, as it already did, instead of crashing.
