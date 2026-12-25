@@ -12,3 +12,4 @@
 | 7 | Merged device tree never dumped from a running device | the base DTB differs from stock in reserved memory, but our overlay overrides those regions with the Ginkgo values **[source]**; confirm with `/proc/device-tree` |
 | 8 | Wi-Fi is untested | driver is built in; needs vendor firmware and config files |
 | 9 | The kernel tree was not audited for MIUI 12.5 firmware compatibility | modem, camera and audio blobs from MIUI are untested with this tree |
+| 11 | SELinux: no policy in the Android container, vendor services cannot register | `vndservicemanager` logs `Unknown class service_manager` and refuses `display.qservice` (composer exits) and `vendor.qcom.PeripheralManager`; `selinux=` is now accepted on the command line (`CONFIG_SECURITY_SELINUX_BOOTPARAM`), `selinux=0` is the **untested [hypothesis]** fix; see the Ubuntu Touch repo, `docs/first-userland-boot.md` |
