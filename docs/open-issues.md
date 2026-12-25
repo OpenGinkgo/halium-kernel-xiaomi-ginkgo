@@ -13,3 +13,6 @@
 | 8 | Wi-Fi is untested | driver is built in; needs vendor firmware and config files |
 | 9 | The kernel tree was not audited for MIUI 12.5 firmware compatibility | modem, camera and audio blobs from MIUI are untested with this tree |
 | 11 | SELinux: no policy in the Android container | with no policy `vndservicemanager` denies every request; with `selinux=0` it aborts **[device]**; loading the vendor `precompiled_sepolicy` into the running kernel (permissive) makes the composer register **[device]**. The Ubuntu Touch image now does this at boot (untested). The `selinux=` boot parameter stays available; see the Ubuntu Touch repo, `docs/first-userland-boot.md` |
+| 12 | `Failed to find the current VT` | no `CONFIG_VT`, so no `/dev/tty0`; `CONFIG_VT=y` added, untested on the device |
+| 13 | AppArmor vs SELinux | only one is active in this 4.14 tree; AppArmor is needed by Ubuntu Touch (click apps), SELinux by the vendor's `vndservicemanager`/`keystore`; see [kernel-config.md](kernel-config.md) |
+
