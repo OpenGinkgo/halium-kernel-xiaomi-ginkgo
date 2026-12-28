@@ -8,15 +8,17 @@ Halium-based system**: Ubuntu Touch
 ([ubuntu-touch-xiaomi-ginkgo](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo)),
 Droidian and others. Ubuntu Touch is simply its first user.
 
-> Status: on a real Redmi Note 8 the bootloader accepts a boot image built from this kernel's
-> `Image.gz` and `trinket.dtb` together with this kernel's `dtbo.img`, and the Halium initrd
-> starts (tested with an earlier, size-optimized build). No UI yet; display, Wi-Fi, modem and the
-> rest are not verified. See [docs/open-issues.md](docs/open-issues.md).
+> Status: this kernel boots Ubuntu Touch (Halium 11) to **Lomiri** on a real Redmi Note 8
+> **[device]**, with display, touch, Wi-Fi (built in), SIM detection, vibration, rotation and
+> fingerprint wake working. It runs AppArmor (22 profiles enforcing, click apps open) or SELinux,
+> chosen with the `security=` boot parameter. Audio, camera, Bluetooth and suspend are userland
+> work still open. See [docs/open-issues.md](docs/open-issues.md).
 
 ## Get a build
 
 Prebuilt files are published by CI as a [release](https://github.com/OpenGinkgo/halium-kernel-xiaomi-ginkgo/releases)
-(`continuous` for the newest, `v*` tags for pinned versions):
+(`continuous` for the newest, `v*` tags for pinned versions; use a tag for anything you want to
+reproduce):
 
 | File | Purpose |
 | --- | --- |
