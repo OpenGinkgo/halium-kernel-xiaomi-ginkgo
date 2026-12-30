@@ -16,13 +16,23 @@ jobs:
   checks:
     name: Defconfig and device tree checks
     runs-on: ubuntu-24.04
+    # The old AOSP clang and the 4.14 build scripts need Ubuntu 22.04 (libtinfo5, python2).
+    # The container runs on the 24.04 runner as root, so there is no sudo.
+    container:
+      image: ubuntu:22.04
+      env:
+        DEBIAN_FRONTEND: noninteractive
     steps:
+      - name: Install git (needed before checkout)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+
       - uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          apt-get install -y --no-install-recommends \
             bc bison build-essential flex libssl-dev gcc-aarch64-linux-gnu python3
 
       - name: ginkgo-halium_defconfig matches its fragments
@@ -53,22 +63,26 @@ jobs:
   build:
     name: Build kernel, dtb and dtbo
     runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:22.04
+      env:
+        DEBIAN_FRONTEND: noninteractive
     needs: checks
     timeout-minutes: 120
     steps:
+      - name: Install git (needed before checkout)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+
       - uses: actions/checkout@v4
 
       - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          apt-get install -y --no-install-recommends \
             bc bison build-essential ca-certificates cpio curl flex git kmod \
-            libelf-dev libssl-dev lz4 python3 xz-utils zopfli
-          # Ubuntu 24.04 has neither libtinfo5 nor python2, which the old AOSP clang and the
-          # kernel's mkdtimg rule still ask for: point them at the current ones.
-          sudo ln -sf libtinfo.so.6 /usr/lib/x86_64-linux-gnu/libtinfo.so.5
-          sudo ln -sf python3 /usr/local/bin/python2
-          sudo ln -sf python3 /usr/local/bin/python
+            libelf-dev libssl-dev libtinfo5 lz4 python2 python3 xz-utils zopfli
+          ln -sf python2 /usr/bin/python
 
       - name: Build
         run: halium/build.sh -o out

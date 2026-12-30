@@ -10,9 +10,10 @@ halium/build.sh -o out
 
 Host needs: `bc bison flex build-essential libssl-dev libelf-dev git curl zopfli python3`, plus
 `python2` (the old AOSP clang prebuilt ships a python2 wrapper; `build.sh` bypasses it when it can
-find the real binary). CI runs on Ubuntu 24.04, which has no `python2` and no `libtinfo5`; the
-workflow links `python2`/`python` to `python3` and `libtinfo.so.5` to `libtinfo.so.6` for the old
-toolchain **[hypothesis]**, the first run on 24.04 decides whether that is enough. The first run clones about 1 GB of AOSP toolchains into `halium-work/`;
+find the real binary). CI runs the `checks` and `build` jobs in an `ubuntu:22.04` container on the Ubuntu 24.04 runner:
+the old toolchain needs `libtinfo5` and `python2`, which Ubuntu 24.04 dropped (a direct build on
+24.04 failed **[device]** CI log). The container runs as root, so the steps have no `sudo`.
+The first run clones about 1 GB of AOSP toolchains into `halium-work/`;
 later runs reuse them.
 
 | Option / variable | Meaning |
