@@ -155,3 +155,16 @@ closed-source bootloader are not known **[hypothesis]**.
   real bug.
 - Kernel size, alone: a 14.38 MB kernel was rejected, as long as the DTB was ours.
 - The Image header, the decompressed kernel size, zopfli, the RTIC tree, the DTB container.
+
+
+## The bootloader appends `skip_initramfs root=PARTUUID=<system> init=/init`
+
+Seen in the kernel log of every normal boot **[device]** (Ubuntu Touch image and Droidian image
+alike). The kernel then ignores the ramdisk of `boot.img` and mounts the `system` partition as
+its root filesystem. Consequences:
+
+- A rootfs flashed to `system` as ext4 boots without any initramfs (what the Ubuntu Touch port does).
+- A system that needs its initramfs must pass `ignore_skip_initramfs` (kernel patch, see
+  [patches.md](patches.md)), otherwise the boot ends in `VFS: Unable to mount root fs on unknown-block(259,54)`.
+
+How the bootloader decides to add it (recovery mode, `boot` vs `recovery`) is not known.
