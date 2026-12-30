@@ -15,7 +15,7 @@ concurrency:
 jobs:
   checks:
     name: Defconfig and device tree checks
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -52,7 +52,7 @@ jobs:
 
   build:
     name: Build kernel, dtb and dtbo
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: checks
     timeout-minutes: 120
     steps:
@@ -63,8 +63,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             bc bison build-essential ca-certificates cpio curl flex git kmod \
-            libelf-dev libssl-dev libtinfo5 lz4 python2 python3 xz-utils zopfli
-          sudo ln -sf python2 /usr/bin/python
+            libelf-dev libssl-dev lz4 python3 xz-utils zopfli
+          # Ubuntu 24.04 has neither libtinfo5 nor python2, which the old AOSP clang and the
+          # kernel's mkdtimg rule still ask for: point them at the current ones.
+          sudo ln -sf libtinfo.so.6 /usr/lib/x86_64-linux-gnu/libtinfo.so.5
+          sudo ln -sf python3 /usr/local/bin/python2
+          sudo ln -sf python3 /usr/local/bin/python
 
       - name: Build
         run: halium/build.sh -o out
@@ -77,7 +81,7 @@ jobs:
 
   publish:
     name: Publish release
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: build
     if: github.event_name == 'push'
     permissions:
