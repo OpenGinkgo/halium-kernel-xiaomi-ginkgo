@@ -4,11 +4,13 @@ A Halium-ready Linux kernel for the **Xiaomi Redmi Note 8 (`ginkgo`, SM6125 / "t
 
 It is a fork of LineageOS `android_kernel_xiaomi_sm6125` (`lineage-18.1`, Linux 4.14.190) with the
 configuration Halium 11 needs and a verified device tree pair. It is built for **any
-Halium-based system**: Ubuntu Touch
-([ubuntu-touch-xiaomi-ginkgo](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo)),
-Droidian and others. Ubuntu Touch is simply its first user.
+Halium-based system**. Its main user today is the Droidian port,
+[droidian-xiaomi-ginkgo](https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo). It was first
+brought up with Ubuntu Touch
+([ubuntu-touch-xiaomi-ginkgo](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo), archived
+and discontinued; the Droidian port continues it).
 
-> Status: this kernel boots Ubuntu Touch (Halium 11) to **Lomiri** on a real Redmi Note 8
+> Status: this kernel booted Ubuntu Touch (Halium 11) to **Lomiri** on a real Redmi Note 8
 > **[device]**, with display, touch, Wi-Fi (built in), SIM detection, vibration, rotation and
 > fingerprint wake working. It runs AppArmor (22 profiles enforcing, click apps open) or SELinux,
 > chosen with the `security=` boot parameter. Audio, camera, Bluetooth and suspend are userland
@@ -53,6 +55,11 @@ Details: [docs/building.md](docs/building.md).
 | `docs/` | everything we learned about this kernel, bootloader and device trees |
 
 The remaining files are the unmodified kernel tree.
+
+## Bugs and contact
+
+Issues are disabled in the repositories on purpose. Report bugs in the
+[OpenGinkgo BugTracker](https://github.com/OpenGinkgo/BugTracker). Contact: openginkgo@proton.me.
 
 ## Documentation
 

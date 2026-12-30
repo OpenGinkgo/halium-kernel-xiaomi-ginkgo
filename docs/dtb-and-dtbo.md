@@ -1,4 +1,4 @@
-> Canonical copy. The Ubuntu Touch repository keeps a short version ([dtb-and-dtbo.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/dtb-and-dtbo.md)).
+> Canonical copy. The Ubuntu Touch repository keeps a short version ([dtb-and-dtbo.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/dtb-and-dtbo.md)).
 
 # DTB and dtbo: a matched pair
 

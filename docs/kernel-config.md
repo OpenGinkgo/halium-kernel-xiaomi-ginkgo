@@ -45,7 +45,7 @@ Fifteen options that the defconfig lacked, all verified applied **[offline]**:
 | `IPC_NS`, `PID_NS`, `USER_NS` | LXC namespaces |
 | `CGROUP_DEVICE`, `CGROUP_PIDS` | cgroup controllers LXC uses |
 | `NETFILTER_XT_TARGET_CHECKSUM` | networking in the container |
-| `USB_CONFIGFS_RNDIS` | the initrd's USB debug network (see [halium-initrd.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/halium-initrd.md)) |
+| `USB_CONFIGFS_RNDIS` | the initrd's USB debug network (see [halium-initrd.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/halium-initrd.md)) |
 
 ## `slim.config`: debug trims
 
@@ -130,7 +130,7 @@ and `PSTORE_LAST_KMSG`, and our overlay adds the `ramoops@61600000` node (4 MB: 
 2 MB, record 512 KB, same as stock). **[source]** Earlier versions of this page said the opposite;
 that was wrong (it looked only at the base DTB). Whether a log really survives a reset on the
 device has not been tested. How to try: the Ubuntu Touch repository's
-[testing-on-device.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/testing-on-device.md).
+[testing-on-device.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/testing-on-device.md).
 
 ## Virtual terminals and the security module
 

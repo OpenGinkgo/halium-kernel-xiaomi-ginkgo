@@ -1,4 +1,4 @@
-> Mirror. The canonical copy (it belongs to the boot image experiments and their tools) is [bootloader-behavior.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/bootloader-behavior.md) in the Ubuntu Touch repository; do not edit this one first.
+> Mirror. The canonical copy (it belongs to the boot image experiments and their tools) is [bootloader-behavior.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/bootloader-behavior.md) in the Ubuntu Touch repository; do not edit this one first.
 
 # How the bootloader accepts or rejects a boot image
 
@@ -36,7 +36,7 @@ Consequence: all results from the early rounds (below) that came from `fastboot 
 We never found a log, so we bisected. Take an image that boots (stock parts) and an image that
 does not (our parts), build intermediate images that differ from the working one in exactly one
 way, flash them in order, and record accepted/rejected. The script is
-[`tools/bootimg-bisect.sh`](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/tools.md) (in the ubuntu-touch-xiaomi-ginkgo repository, it builds boot images). Always include a **control** that must pass.
+[`tools/bootimg-bisect.sh`](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/tools.md) (in the ubuntu-touch-xiaomi-ginkgo repository, it builds boot images). Always include a **control** that must pass.
 
 ## All rounds and results
 
@@ -151,7 +151,7 @@ closed-source bootloader are not known **[hypothesis]**.
 - Kernel/ramdisk memory overlap: fixing the offsets did not change the outcome of a rejected
   image.
 - A wrong ramdisk: an early image had a 9-byte ramdisk because the download URL returned 404
-  (see [build-pipeline.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/build-pipeline.md)). Fixing it did not fix the boot, but it was a
+  (see [build-pipeline.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/build-pipeline.md)). Fixing it did not fix the boot, but it was a
   real bug.
 - Kernel size, alone: a 14.38 MB kernel was rejected, as long as the DTB was ours.
 - The Image header, the decompressed kernel size, zopfli, the RTIC tree, the DTB container.
