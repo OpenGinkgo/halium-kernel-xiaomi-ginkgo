@@ -4,19 +4,23 @@ A Halium-ready Linux kernel for the **Xiaomi Redmi Note 8 (`ginkgo`, SM6125 / "t
 
 It is a fork of LineageOS `android_kernel_xiaomi_sm6125` (`lineage-18.1`, Linux 4.14.190) with the
 configuration Halium 11 needs and a verified device tree pair. It is built for **any
-Halium-based system**: Ubuntu Touch
-([ubuntu-touch-xiaomi-ginkgo](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo)),
-Droidian and others. Ubuntu Touch is simply its first user.
+Halium-based system**. Its main user today is the Droidian port,
+[droidian-xiaomi-ginkgo](https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo). It was first
+brought up with Ubuntu Touch
+([ubuntu-touch-xiaomi-ginkgo](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo), archived
+and discontinued; the Droidian port continues it).
 
-> Status: on a real Redmi Note 8 the bootloader accepts a boot image built from this kernel's
-> `Image.gz` and `trinket.dtb` together with this kernel's `dtbo.img`, and the Halium initrd
-> starts (tested with an earlier, size-optimized build). No UI yet; display, Wi-Fi, modem and the
-> rest are not verified. See [docs/open-issues.md](docs/open-issues.md).
+> Status: this kernel booted Ubuntu Touch (Halium 11) to **Lomiri** on a real Redmi Note 8
+> **[device]**, with display, touch, Wi-Fi (built in), SIM detection, vibration, rotation and
+> fingerprint wake working. It runs AppArmor (22 profiles enforcing, click apps open) or SELinux,
+> chosen with the `security=` boot parameter. Audio, camera, Bluetooth and suspend are userland
+> work still open. See [docs/open-issues.md](docs/open-issues.md).
 
 ## Get a build
 
 Prebuilt files are published by CI as a [release](https://github.com/OpenGinkgo/halium-kernel-xiaomi-ginkgo/releases)
-(`continuous` for the newest, `v*` tags for pinned versions):
+(`continuous` for the newest, `v*` tags for pinned versions; use a tag for anything you want to
+reproduce):
 
 | File | Purpose |
 | --- | --- |
@@ -51,6 +55,11 @@ Details: [docs/building.md](docs/building.md).
 | `docs/` | everything we learned about this kernel, bootloader and device trees |
 
 The remaining files are the unmodified kernel tree.
+
+## Bugs and contact
+
+Issues are disabled in the repositories on purpose. Report bugs in the
+[OpenGinkgo BugTracker](https://github.com/OpenGinkgo/BugTracker). Contact: openginkgo@proton.me.
 
 ## Documentation
 

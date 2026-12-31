@@ -1,4 +1,4 @@
-> This page exists in both repositories (Ubuntu Touch repository: [hardware-and-partitions.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/hardware-and-partitions.md)). Keep both in sync.
+> This page exists in both repositories (Ubuntu Touch repository: [hardware-and-partitions.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/hardware-and-partitions.md)). Keep both in sync.
 
 # Hardware and partitions
 
@@ -57,7 +57,7 @@ cgroup.memory=nokmem,nosocket buildvariant=user
 ```
 
 The stock kernel is `Image.gz` plus a *separate* DTB section. It is **not** `Image.gz-dtb`
-(an early wrong assumption, see [history-of-mistakes.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/history-of-mistakes.md)).
+(an early wrong assumption, see [history-of-mistakes.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/history-of-mistakes.md)).
 
 ## Getting the stock files
 

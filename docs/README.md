@@ -1,9 +1,10 @@
 # Kernel documentation
 
 Documentation for `halium-kernel-xiaomi-ginkgo`: a Halium-ready Linux 4.14.190 kernel for the
-Xiaomi Redmi Note 8 (`ginkgo`, SM6125 / "trinket"). Ubuntu Touch specifics (boot image, initrd,
-rootfs, udev rules) live in
-[ubuntu-touch-xiaomi-ginkgo](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/tree/main/docs).
+Xiaomi Redmi Note 8 (`ginkgo`, SM6125 / "trinket"). Its users are the Droidian port
+([droidian-xiaomi-ginkgo](https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo)) and the archived
+Ubuntu Touch port, whose specifics (boot image, initrd, rootfs, udev rules) live in
+[ubuntu-touch-xiaomi-ginkgo](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/tree/main/docs).
 
 ## Evidence levels
 

@@ -33,3 +33,30 @@ pointer and calls `mutex_init(&fi_mtp->dev->read_mutex)`.
 **Status:** confirmed **[device]**: with the patch the phone no longer resets at 14.7 s and stayed up for
 338 s until it was powered off. Whether the first MTP instance really comes from the same vendor script is
 **[hypothesis]**; the second `mkdir` now fails with an error, as it already did, instead of crashing.
+
+## `skip_initramfs` can be ignored on request
+
+`init/initramfs.c`
+
+**Symptom [device]:** a Droidian boot image (Droidian's initramfs as the ramdisk) panicked 3.9 s
+after the kernel started, then the phone reset in a loop:
+
+```
+Kernel command line: ... droidian.lvm.prefer ... root=PARTUUID=a5a1014c-... skip_initramfs rootwait ro init=/init ...
+Freeing initrd memory: 16452K
+Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(259,54)
+```
+
+**Cause [device] + [source]:** the bootloader appends `skip_initramfs root=PARTUUID=<system partition>
+init=/init` to every normal boot (our own command line is only the first part; the Ubuntu Touch
+log has the same tail). `populate_rootfs()` then frees the ramdisk and uses the `system`
+partition as the root filesystem. The Ubuntu Touch image works with this, because `ubuntu.img` is
+an ext4 rootfs flashed to `system` (`mmcblk0p86`, `259:54`). Droidian's rootfs lives in an LVM
+volume in `userdata` and needs its initramfs, which the kernel never ran.
+
+**Change:** a new boot parameter `ignore_skip_initramfs`. When it is present, `skip_initramfs`
+is ignored and the ramdisk is unpacked as usual. Without the parameter nothing changes, so the
+Ubuntu Touch layout keeps working.
+
+**Status:** not yet booted **[hypothesis]**. Check on the device that the log shows the initramfs
+running (`Unpacking initramfs`, then Droidian's own messages) instead of the VFS panic.

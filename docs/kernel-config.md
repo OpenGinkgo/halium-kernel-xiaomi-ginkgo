@@ -45,7 +45,7 @@ Fifteen options that the defconfig lacked, all verified applied **[offline]**:
 | `IPC_NS`, `PID_NS`, `USER_NS` | LXC namespaces |
 | `CGROUP_DEVICE`, `CGROUP_PIDS` | cgroup controllers LXC uses |
 | `NETFILTER_XT_TARGET_CHECKSUM` | networking in the container |
-| `USB_CONFIGFS_RNDIS` | the initrd's USB debug network (see [halium-initrd.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/halium-initrd.md)) |
+| `USB_CONFIGFS_RNDIS` | the initrd's USB debug network (see [halium-initrd.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/halium-initrd.md)) |
 
 ## `slim.config`: debug trims
 
@@ -130,7 +130,7 @@ and `PSTORE_LAST_KMSG`, and our overlay adds the `ramoops@61600000` node (4 MB: 
 2 MB, record 512 KB, same as stock). **[source]** Earlier versions of this page said the opposite;
 that was wrong (it looked only at the base DTB). Whether a log really survives a reset on the
 device has not been tested. How to try: the Ubuntu Touch repository's
-[testing-on-device.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/testing-on-device.md).
+[testing-on-device.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/testing-on-device.md).
 
 ## Virtual terminals and the security module
 
@@ -156,3 +156,18 @@ Both come from the first Lomiri boot on the device.
   `drivers/video/console` and `arch/arm64/kernel/setup.o` (aarch64 GCC, not the CI toolchain);
   the full link has not been run **[offline]**.
 
+
+## A console driver is needed for the Droidian initramfs
+
+The Droidian initramfs ends with klibc's `run-init`, which opens `/dev/console` before it
+executes the real `init`. With no console driver in the kernel the open fails with `ENODEV`
+(`run-init: opening console: No such device`) and the boot stops in the rescue shell. The kernel
+log of the second Droidian boot shows the same problem earlier: `Warning: unable to open an
+initial console.` **[device]**
+
+`console=ttyMSM0,115200n8` was already on the command line, but `CONFIG_SERIAL_MSM_GENI_CONSOLE`
+was off, so it registered nothing. It is now `=y` in `halium/config/halium.config`.
+
+`console=tty0` is not an alternative: `CONFIG_VT_CONSOLE` and fbcon are off on purpose (see the
+section above), so `tty0` would not become a console either. That the GENI console fixes
+`run-init` is a **[hypothesis]** until tested on the device.

@@ -14,7 +14,7 @@ Touch. Droidian, other Halium-based systems or a plain Halium experiment can use
 
 Everything about the boot image (offsets, size, command line) is in the Ubuntu Touch repository,
 because it is a property of the `boot.img` and not of the kernel:
-[boot-image-layout.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/boot-image-layout.md).
+[boot-image-layout.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/boot-image-layout.md).
 The values there come from the stock MIUI 12.5 `boot.img`; the key ones are page size 4096,
 kernel offset `0x00008000`, DTB offset `0x01f00000` and a ramdisk offset above the end of the
 decompressed kernel (`0x02000000` in our build; the kernel decompresses to about 38 MB).
