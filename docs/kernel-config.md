@@ -171,3 +171,15 @@ was off, so it registered nothing. It is now `=y` in `halium/config/halium.confi
 `console=tty0` is not an alternative: `CONFIG_VT_CONSOLE` and fbcon are off on purpose (see the
 section above), so `tty0` would not become a console either. That the GENI console fixes
 `run-init` is a **[hypothesis]** until tested on the device.
+
+## Bluetooth needs the virtual HCI driver
+
+On Droidian, `bluebinder` connects the Android Bluetooth HAL (running in the container,
+`init.svc.vendor.bluetooth-1-0-qti: running`) to BlueZ through `/dev/vhci`. The stock config does not
+build the virtual HCI driver, so the service fails in a loop with `Failed to open /dev/vhci device`
+(ENODEV, error 19) and no adapter appears **[device]**.
+
+`halium.config` now sets `CONFIG_BT_HCIVHCI=y`. It also enables `CONFIG_BT_RFCOMM`, `CONFIG_BT_BNEP`
+and `CONFIG_BT_HIDP`, which the stock config leaves off and BlueZ profiles (hands-free, tethering,
+input devices) use. Only `VHCI` is known to be required; the other three are **[hypothesis]** until a
+headset, tethering and an input device have been tested.
