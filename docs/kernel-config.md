@@ -156,3 +156,18 @@ Both come from the first Lomiri boot on the device.
   `drivers/video/console` and `arch/arm64/kernel/setup.o` (aarch64 GCC, not the CI toolchain);
   the full link has not been run **[offline]**.
 
+
+## A console driver is needed for the Droidian initramfs
+
+The Droidian initramfs ends with klibc's `run-init`, which opens `/dev/console` before it
+executes the real `init`. With no console driver in the kernel the open fails with `ENODEV`
+(`run-init: opening console: No such device`) and the boot stops in the rescue shell. The kernel
+log of the second Droidian boot shows the same problem earlier: `Warning: unable to open an
+initial console.` **[device]**
+
+`console=ttyMSM0,115200n8` was already on the command line, but `CONFIG_SERIAL_MSM_GENI_CONSOLE`
+was off, so it registered nothing. It is now `=y` in `halium/config/halium.config`.
+
+`console=tty0` is not an alternative: `CONFIG_VT_CONSOLE` and fbcon are off on purpose (see the
+section above), so `tty0` would not become a console either. That the GENI console fixes
+`run-init` is a **[hypothesis]** until tested on the device.
