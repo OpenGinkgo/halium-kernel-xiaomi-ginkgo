@@ -201,6 +201,7 @@ container uses are there. What is missing is a second set for Waydroid:
 - Droidian's `pre-start.sh` mounts binderfs and links every `*binder` node into `/dev` **[source]**.
 
 `halium.config` now sets the option to
-`binder,hwbinder,vndbinder,anbox-binder,anbox-hwbinder,anbox-vndbinder`. That `/dev/anbox-*` then
-appear and Waydroid gets past this error is a **[hypothesis]**; other requirements of Waydroid
-(container, images, networking) are untested.
+`binder,hwbinder,vndbinder,anbox-binder,anbox-hwbinder,anbox-vndbinder`. With that kernel the three
+`/dev/anbox-*` nodes exist, `dpkg --configure -a` finishes and the Waydroid container starts **[device]**.
+Switching Waydroid on then reboots the whole phone about 50 seconds later with no pstore record **[device]**;
+the cause is not known, see `docs/waydroid.md` in the Droidian repository.
