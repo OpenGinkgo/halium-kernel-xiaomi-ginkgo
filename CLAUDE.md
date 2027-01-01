@@ -12,16 +12,10 @@ Every claim about the real device was tested by the maintainers on a Redmi Note 
 touch the hardware. Anything not tagged **[device]** in `docs/` is a reading of logs or source code,
 or a hypothesis. See the evidence levels in [docs/README.md](docs/README.md).
 
-## Credit in the git history
+## Credit
 
-Commits made with Claude's help may end with these trailers:
-
-```
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01QkwDE7bZAyPzAtKivkMgeJ
-```
-
-The session link opens only for the account that owns the session.
+Claude is credited by this file, not by commit trailers: the maintainers write the commits and do not
+add `Co-Authored-By` or session-link lines to them.
 
 ## Notes for AI-assisted sessions
 

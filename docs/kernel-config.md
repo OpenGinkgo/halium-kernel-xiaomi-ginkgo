@@ -183,3 +183,24 @@ build the virtual HCI driver, so the service fails in a loop with `Failed to ope
 and `CONFIG_BT_HIDP`, which the stock config leaves off and BlueZ profiles (hands-free, tethering,
 input devices) use. Only `VHCI` is known to be required; the other three are **[hypothesis]** until a
 headset, tethering and an input device have been tested.
+
+## Binder nodes for Waydroid
+
+`apt install waydroid` on Droidian stopped with `Binder node "binder" for waydroid not found`
+**[device]**. The ginkgo image has `/dev/binderfs` with `binder`, `hwbinder`, `vndbinder` and the
+links `/dev/binder`, `/dev/hwbinder`, `/dev/vndbinder` **[device]**, so the nodes the host's Android
+container uses are there. What is missing is a second set for Waydroid:
+
+- Droidian's Waydroid (`tools/helpers/drivers.py`, `setupBinderNodes`) only accepts, for a Halium
+  vendor, `anbox-binder`, `puddlejumper` or `bonder` (the last entry of its list, plain `binder`, is
+  skipped), and the matching `*-vndbinder` and `*-hwbinder` names **[source]**. Its message names the
+  plain `binder` whichever of the three fails.
+- The kernel creates binderfs nodes from `CONFIG_ANDROID_BINDER_DEVICES`
+  (`drivers/android/binderfs.c`), and with `CONFIG_ANDROID_BINDERFS=y` the static devices of that option
+  are not created (`binder.c`) **[source]**, which matches the empty `/dev` seen in the initramfs.
+- Droidian's `pre-start.sh` mounts binderfs and links every `*binder` node into `/dev` **[source]**.
+
+`halium.config` now sets the option to
+`binder,hwbinder,vndbinder,anbox-binder,anbox-hwbinder,anbox-vndbinder`. That `/dev/anbox-*` then
+appear and Waydroid gets past this error is a **[hypothesis]**; other requirements of Waydroid
+(container, images, networking) are untested.
